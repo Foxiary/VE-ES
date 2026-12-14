@@ -126,6 +126,48 @@ merge lại là mất, chạy lại tool này là có.
 **Excel cắt dấu cách cuối ô.** Cả 41 tiền tố gửi đi là `Act 1: ` và nhận về là
 `Act 1:`. Tool lấy lại dấu cách từ bản gốc chứ không bắt ai giữ.
 
+### 2d. Viết hoa chữ đầu khung thoại (không bắt buộc)
+
+```bash
+python tools/capfirst.py work/virche_vi.xlsx work/virche_vi_cap.xlsx \
+    --story STORY.cpk --font dist/SYSTEM.cpk --fixes work/sua_dau_cau.xlsx \
+    --report work/viet_hoa_khung_thoai.xlsx
+```
+
+Chỉ xét **khung thoại** (message box). Màn độc thoại có khung viền và hai màn
+hẹp xếp nhiều khung dẫn truyện trên cùng một tranh, nên đầu khung ở đó không
+phải đầu câu người đọc thấy.
+
+**Có viết hoa hay không thì theo bản Anh của cùng dòng** (nhóm dịch chốt ngày
+14/12): bản Anh mở đầu bằng chữ hoa thì viết hoa, chữ thường thì giữ. Dòng nào
+bản Anh trống (hoặc mở bằng số, `#NAME[n]`) thì xét dấu câu của dòng liền trước
+theo ID: `.` `!` `?` hoặc "..." thì viết hoa. Bảng 14/12: 533 khung mở đầu bằng
+chữ thường, 532 khung bản Anh viết hoa, 1 khung giữ nguyên.
+
+Khung mở bằng `#NAME[n]` hoặc "..." không bao giờ bị đụng. Chỉ đổi đúng một chữ
+nên số byte không đổi; dòng nào viết hoa xong sẽ tràn khung thì giữ nguyên và
+ghi vào báo cáo.
+
+Một khung gồm cả những ô mà bản Anh để trống: nhóm dịch hay viết vào đó (302,
+"...Dù là bất cứ phép màu nào," nằm trên "tôi cũng sẽ bám lấy bằng mọi giá."
+trong cùng một khung), nên dòng thứ hai không phải đầu khung. Khung `var` (lưu
+sẵn vài bản, có tô màu hoặc không) cũng là khung: dòng đầu của **mỗi bản** đều
+được xét, và nó cũng là "dòng liền trước" của khung sau (101, var 6179 đứng
+ngay trước 6181).
+
+**Sửa dấu câu khung trước (`--fixes work/sua_dau_cau.xlsx`).** Viết hoa một khung
+vốn nối câu từ khung trước thì khung trước còn kết thúc bằng dấu phẩy hoặc không
+dấu. 462 cặp khung như vậy (201 cặp do tool viết hoa, 261 cặp nhóm dịch đã tự viết
+hoa) đã được sửa tay: đổi dấu câu, và khi cần thì dịch lại cả hai khung theo bản
+Nhật cho mỗi khung là một câu trọn — 806 dòng,
+nằm trong `work/sua_dau_cau.xlsx` (cột "Trước khi sửa" / "Sau khi sửa", gửi được
+cho nhóm dịch). Tool chỉ áp một dòng khi ô trong bảng dịch vẫn y như "Trước khi
+sửa"; nhóm dịch đã sửa dòng đó thì bỏ qua và in ra, không ghi đè.
+Còn lại cố ý không sửa: khung sau dấu "—" khi bản Nhật cũng ngắt bằng ――, sau
+câu kéo giọng "~", và khung mở bằng "..." viết thường để nối tiếp câu trước.
+
+Chạy sau `filltitles`, trước `applyvi`; trỏ `applyvi` vào `virche_vi_cap.xlsx`.
+
 ### 3. Ghi vào kịch bản
 
 ```bash

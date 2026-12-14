@@ -213,6 +213,8 @@ vật bảng ghi rõ còn build vẫn để `？？？`, hoặc một động t�
 - `relinkjp.py` — dựng lại cột `EN ID` của bảng neo bản Nhật từ chính hai build
 - `chuadich.py` — dòng game còn hiện tiếng Anh, kèm vị trí chèn trong bảng dịch và cả khung thoại
 - `quarong.py` — dòng vẽ rộng hơn khung nó hiện ra, kèm ô đệm trống để ngắt lại
+- `capfirst.py` — viết hoa chữ đầu khung thoại theo bản Anh, và áp các dòng sửa tay
+  dấu câu khung trước (`--fixes`); xem mục 2d trong `DICH.md`
 
 Quy trình: `mksheet.py` → dịch cột C → `mksheet.py --merge --relink` →
 `applyvi.py` → `cpk.py repack`.
