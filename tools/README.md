@@ -466,6 +466,30 @@ Ryujinx nạp nó từ `mods/contents/<title id>/<tên>/exefs/`. Và `.rodata`
 xếp khít không có chỗ trống, nên câu thay phải **vừa đúng số byte cũ**
 — khá chật với tiếng Việt.
 
+### `textstep.py` — chữ bước đúng độ rộng của nó
+
+```bash
+python tools/textstep.py <exefs/main đã có> <main mới> [--install]
+python tools/textstep.py <exefs/main> --check          # stock | patched
+```
+
+Sửa lỗi **chữ giãn thành `Đ ã   m ở   k h ó a`** trên các màn UI vẽ bằng text object
+(khung "đã mở khóa tuyến…", danh sách chương…). Đây đúng là lỗi Collar×Malice VI đã gặp
+(`CLAUDE.md`, mục "Letter spacing on UI screens"): khi cờ kerning tắt, engine cho mỗi
+ký tự **một ô cố định** — ký tự nhiều byte bước trọn ô, ký tự ASCII bước đúng nửa ô —
+nên chữ có dấu cách xa chữ Latin gấp đôi, `m` bị ép hẹp, các chữ ASCII đều nhau tăm tắp.
+Ảnh chụp khung cho đúng tỉ lệ 0,5 (tâm glyph ASCII cách 28 px, nhiều byte cách 56 px).
+
+Vá 13 word trong `.text` (đã kiểm từng word cũ, chạy lại là no-op): nhánh cờ-tắt của hàm
+dựng record (0x10D620) giờ bước `size × advance / getSize()` như nhánh kerning, và hàm đo
+dòng (0x10DA38) lấy ước lượng theo tỉ lệ thay cho ô cố định. Bước bằng đúng bề rộng glyph
+nên **không cần** đụng hàm vẽ glyph, cũng không trừ 12 đơn vị như CxM (font ở đây đã gói
+sát mực). Nhánh cờ-bật không bị đụng, nên màn nào đang đẹp vẫn giữ nguyên từng bit.
+
+Đọc lại file sẽ ghi: chỉ 13 word khác trong `.text`, `.rodata`/`.data` y nguyên, ba hash
+SHA256 khớp. Test: `scripts/test_otomate_textstep.py`. **Chưa thử trong game** — đây là
+vá tĩnh kiểm bằng disassembly; cần tắt Ryujinx khi thay `main`.
+
 ### `tid.py` — đọc texture `.tid` trong GAME.cpk
 
 ```bash

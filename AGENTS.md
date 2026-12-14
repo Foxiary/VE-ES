@@ -43,6 +43,11 @@ vài phút vì phải giải nén CRILAYLA bằng Python. Các lần sau dùng c
 là **một file CPK** chứ không phải cây thư mục, nên không dùng junction được —
 mỗi lần build là phải copy đè.
 
+`exefs/main` của mod nằm riêng ở `...\vn-translation\exefs\main` (xem `tools/applyexe.py`)
+và `build.py` không đụng tới. Sau mỗi lần `applyexe.py` dựng lại file đó phải chạy
+`python tools/textstep.py <main> <main> --install` (sửa chữ giãn `Đ ã   m ở` ở các màn UI),
+nếu không bản vá bước chữ mất.
+
 ## Quy tắc
 
 **Comment trong code viết bằng tiếng Anh.** Tài liệu (`AGENTS.md`, README) thì
