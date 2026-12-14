@@ -163,6 +163,8 @@ Nhật cho mỗi khung là một câu trọn — 806 dòng,
 nằm trong `work/sua_dau_cau.xlsx` (cột "Trước khi sửa" / "Sau khi sửa", gửi được
 cho nhóm dịch). Tool chỉ áp một dòng khi ô trong bảng dịch vẫn y như "Trước khi
 sửa"; nhóm dịch đã sửa dòng đó thì bỏ qua và in ra, không ghi đè.
+Các dòng sửa này đã được chép thẳng vào Google Sheet của nhóm dịch ngày 14/12,
+nên bảng tải về sau ngày đó đã có sẵn: tool đếm chúng là "da co san", không áp lại.
 Còn lại cố ý không sửa: khung sau dấu "—" khi bản Nhật cũng ngắt bằng ――, sau
 câu kéo giọng "~", và khung mở bằng "..." viết thường để nối tiếp câu trước.
 

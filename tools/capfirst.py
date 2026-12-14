@@ -58,9 +58,11 @@ THE WIDTH GUARD
 HAND EDITS (--fixes)
     Capitalising a box that continued the sentence of the box before leaves that
     box ending on a comma or on nothing. Those were re-punctuated, and where
-    needed both boxes re-translated, by hand (2026-12-14, 201 cases); the edits
-    live in a workbook and are applied before the capitals, each only while its
-    line still reads as it did when it was written.
+    needed both boxes re-translated, by hand (2026-12-14, 462 box pairs); the
+    edits live in a workbook and are applied before the capitals, each only while
+    its line still reads as it did when it was written. The same edits were then
+    written into the translators' own sheet, so a sheet downloaded after that day
+    already holds them and they count as "da co san" rather than stale.
 
 Rows are only rewritten in the output workbook; the input is not touched.
 """
@@ -291,12 +293,19 @@ def apply_fixes(wb, path):
                 continue
             seen.add(key)
             old, new = fixes[key]
-            if str(r[2].value or '').strip() != old.strip():
+            now = str(r[2].value or '').strip()
+            if now == old.strip():
+                r[2].value = new
+                out['sua tay - da ap'] += 1
+            elif now in (new.strip(), (capitalised(new) or new).strip()):
+                # The translators' sheet carries the edit already, as the box rule
+                # may have capitalised it: it was written back to their Google
+                # Sheet on 2026-12-14, so a fresh download has it. Checked after
+                # the old text, because a few edits only lower-case a first letter.
+                out['sua tay - bang dich da co san'] += 1
+            else:
                 out['sua tay - bo qua, dong da doi'] += 1
                 print('   bo qua %s %s: bang dich da doi thanh %r' % (key[0], key[1], r[2].value))
-                continue
-            r[2].value = new
-            out['sua tay - da ap'] += 1
     for key in sorted(set(fixes) - seen):
         out['sua tay - khong thay dong'] += 1
         print('   khong thay %s %s' % key)
