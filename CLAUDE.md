@@ -483,6 +483,35 @@ the stock file makes advfont3 come out wider than advfont1 (3068 vs 2998) for a
 string that is plainly narrower in advfont3 on screen — with the shipped fonts
 it is 3032 vs 3198. Every width number taken from the wrong file is wrong.
 
+## Letter spacing on UI screens (Virche)
+
+The framed "route unlocked" banner printed `Đ ã   m ở   k h ó a`: a gap around
+every accented letter, ASCII letters at one equal pitch, `m` squeezed. Same
+engine and same routine as the Collar×Malice VI save list (its CLAUDE.md,
+"Letter spacing on UI screens"): the text-object drawer picks a character's pen
+step by a flag, and with the kerning flag clear it is a **fixed cell** -
+multi-byte = `size`, single-byte = `size * [font+0xCFC]` (0.5 when the font's
+flag byte is set, else byte16 / byte9). Measured off a screenshot of the banner
+the glyph centres sit 28 px apart for ASCII and 56 px for multi-byte, ratio
+0.5, whichever letter it is. The glyph drawer then centres a glyph narrower
+than its cell and squeezes a wider one into it.
+
+USA v0 `.text`: record builder 0x10D620 (`[rec+0x38]` pen step, `[rec+0x40]`
+advance), flag test at 0x10D794; line/wrap pass 0x10D9E0, flag test at
+0x10DA38; getSize() 0x1090E4 = font header byte 9, "max ASCII advance" 0x109604
+= byte 16; glyph drawer 0x10CFE0. `0x10A008` and `0x109760` both read the same
+`+0xA` byte of the atlas entry, so **a glyph draws `scale * advance` wide** and
+once the step is `scale * advance` too there is nothing to centre or squeeze.
+
+`tools/textstep.py` rewrites the flag-clear branch to the formula the flag-set
+branch already uses for multi-byte (`size * advance / getSize()`, for ASCII too)
+and sends the wrap pass to its proportional estimate. The flag-set screens are
+untouched, which is the difference from CxM/CR: they sent every character down
+the proportional path and subtracted 12 font units because their 2021 font
+carries that much side bearing. These fonts are packed to the ink box
+(`adv - ink` is 2-3), so nothing is subtracted. Not confirmed in game when
+written - check the banner, then any other text-object screen.
+
 ## Traps that produce silently wrong results
 
 **Structural checks cannot see a stale pointer.** `Script.check()` and

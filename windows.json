@@ -1,0 +1,45 @@
+{
+  "_comment": "Text box widths in font units, measured from screenshots on the Measure text boxes page. ceiling is the furthest a line may reach on that screen; the other fields record how it was measured. These four were measured for Virche Evermore with a probe build (see tools/README.md); measuring a screen again on that page replaces its entry.",
+  "windows": {
+    "backlog": {
+      "ceiling": 2430,
+      "font": "advfont1.ffu",
+      "fontFile": "dist/SYSTEM.cpk",
+      "line": "",
+      "lineUnits": null,
+      "pixels": {"start": null, "end": null, "edge": null},
+      "image": "",
+      "measuredAt": "probe build"
+    },
+    "dialogue": {
+      "ceiling": 2990,
+      "font": "advfont1.ffu",
+      "fontFile": "dist/SYSTEM.cpk",
+      "line": "",
+      "lineUnits": null,
+      "pixels": {"start": null, "end": null, "edge": null},
+      "image": "",
+      "measuredAt": "probe build"
+    },
+    "framed": {
+      "ceiling": 2069,
+      "font": "advfont1.ffu",
+      "fontFile": "dist/SYSTEM.cpk",
+      "line": "2037 ---------------------------------------------------------------|",
+      "lineUnits": 2037,
+      "pixels": {"start": 384, "end": 1518, "edge": 1594},
+      "image": "",
+      "measuredAt": "probe build"
+    },
+    "narration": {
+      "ceiling": 3200,
+      "font": "advfont1.ffu",
+      "fontFile": "dist/SYSTEM.cpk",
+      "line": "",
+      "lineUnits": null,
+      "pixels": {"start": null, "end": null, "edge": null},
+      "image": "",
+      "measuredAt": "probe build"
+    }
+  }
+}
