@@ -160,7 +160,8 @@ vốn nối câu từ khung trước thì khung trước còn kết thúc bằng
 dấu. 462 cặp khung như vậy (201 cặp do tool viết hoa, 261 cặp nhóm dịch đã tự viết
 hoa) đã được sửa tay: đổi dấu câu, và khi cần thì dịch lại cả hai khung theo bản
 Nhật cho mỗi khung là một câu trọn — 806 dòng. Cùng một dòng sửa lỗi gõ
-("rằngbất" ở 201), cả 807 dòng nằm trong `work/sua_dau_cau.xlsx` (cột "Trước khi sửa" / "Sau khi sửa", gửi được
+("rằngbất" ở 201) và hai dòng ở 600 sửa cho giống đoạn "cô nhi viện" bên 101,
+cả 809 dòng nằm trong `work/sua_dau_cau.xlsx` (cột "Trước khi sửa" / "Sau khi sửa", gửi được
 cho nhóm dịch). Tool chỉ áp một dòng khi ô trong bảng dịch vẫn y như "Trước khi
 sửa"; nhóm dịch đã sửa dòng đó thì bỏ qua và in ra, không ghi đè.
 Các dòng sửa này đã được chép thẳng vào Google Sheet của nhóm dịch ngày 14/12,
