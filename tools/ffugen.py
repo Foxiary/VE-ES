@@ -251,7 +251,7 @@ def _stroke(im, stroke, pal):
 
 
 def render(chain, ch, H, y_off, tracking=0, glow=0.0, mark_lift=0,
-           stroke=0.0, palette=None):
+           stroke=0.0, palette=None, fit_advance=False, clip_outline=0):
     """Return (advance, width, rows), or None. rows = list[list[0..15]].
 
     The glyph is spaced by its own typeface, plus `tracking` columns. See the
@@ -332,6 +332,25 @@ def render(chain, ch, H, y_off, tracking=0, glow=0.0, mark_lift=0,
     # height, which tracking cannot fix without distorting the typeface.
     hi = cols[-1]
     adv = max(1, int(round(s.font.getlength(ch))) + tracking + 2 * ox)
+    # Some engines draw only `advance` columns of a glyph's bitmap, so ink past
+    # it is cut off flat - the tip of the acute on a stacked tone mark (ế ấ ể),
+    # the horn of ư, an f hook. The stock fonts never have any (0 of 52 Latin
+    # letters in Reine des Fleurs' advfont). `fit_advance` widens the advance to
+    # cover the ink; it costs a few columns of spacing, and an f hook opens a gap
+    # after it (see the note above), so it stays off unless the engine crops.
+    if fit_advance:
+        need = hi + 1
+        if clip_outline and stroke:
+            # The outline is 3 columns of black (2 solid, 1 fringe) round the
+            # letter, and the next letter brings its own. `clip_outline` lets
+            # the advance stop that many dark columns short of the ink box, so
+            # the engine cuts only black off the right edge and two letters
+            # sit closer. Never into the letter itself: the cut stops at the
+            # last column holding a lit palette entry (index >= 6; 5 is the
+            # solid #151515 outline and 1-4 its translucent black fringe).
+            lit = [x for x in cols if any(px[y * pad + x] >= 6 for y in range(H))]
+            need = max(hi + 1 - clip_outline, (lit[-1] + 1) if lit else need)
+        adv = max(adv, need)
     w = max(8, ((max(adv, hi + 1) + 7) // 8) * 8)
     q = (lambda v: v) if stroke else (lambda v: (v + 8) // 17)
     rows = [[q(px[y * pad + x]) if x <= hi else 0
@@ -399,7 +418,7 @@ def pack(rows):
 
 def build(tpl, chain, H, y_off, base_new, add_vn=True, verbose=True,
           tracking=0, space_ratio=0.0, glow=0.0, mark_lift=0, stroke=0.0,
-          normalize_punctuation=True):
+          normalize_punctuation=True, fit_advance=False, clip_outline=0):
     """Build a new .ffu from rendered and template bitmaps."""
     palette = outline_palette(tpl.palettes[0]) if stroke else None
     base_old = baseline_of(tpl)
@@ -430,7 +449,7 @@ def build(tpl, chain, H, y_off, base_new, add_vn=True, verbose=True,
         if normalize_punctuation and ch in PUNCTUATION_ALIASES and text == ch                 and chain.pick(ch) is None:
             missing.append(ch)
         r = render(chain, text, H, y_off, tracking, glow, mark_lift,
-                   stroke, palette)
+                   stroke, palette, fit_advance, clip_outline)
         if r is not None:
             adv, w, rows = r
             entries.append((ch, adv, H, pack(rows)))
@@ -537,6 +556,17 @@ def main():
                     help='raise the tone mark of doubly-accented Vietnamese '
                          'letters by this many rows, so the pair survives the '
                          'engine scaling the ADV font down to 0.588')
+    ap.add_argument('--fit-advance', action='store_true',
+                    help='widen each glyph advance to cover its ink. For engines '
+                         'that draw only `advance` columns of the bitmap and so '
+                         'cut off flat any ink past it (Reine des Fleurs: the tip '
+                         'of the acute on ế ấ ể)')
+    ap.add_argument('--clip-outline', type=int, default=0, metavar='N',
+                    help='with --fit-advance and --stroke: let the advance stop N '
+                         'columns short of the outline, so the engine crops only '
+                         'black off the right edge and letters sit closer (the '
+                         'outline is 3 columns at --stroke 2; the cut never reaches '
+                         'a non-black pixel). Default 0: advance covers the outline')
     ap.add_argument('--stroke', type=float, default=0.0,
                     help='draw a dark outline of this radius in pixels around '
                          'every rendered glyph, as the stock ADV fonts have: solid '
@@ -624,7 +654,8 @@ def main():
     data = build(tpl, chain, H, y_off, base_new, add_vn=not a.no_vn,
                  tracking=a.tracking, space_ratio=a.space_ratio,
                  glow=a.glow, mark_lift=a.mark_lift, stroke=a.stroke,
-                 normalize_punctuation=norm)
+                 normalize_punctuation=norm, fit_advance=a.fit_advance,
+                 clip_outline=a.clip_outline)
     with open(a.out, 'wb') as fh:
         fh.write(data)
     print('-> %s (%s byte)' % (a.out, format(len(data), ',')))
